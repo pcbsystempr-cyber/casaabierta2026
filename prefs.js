@@ -272,7 +272,11 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     addNavButton();
-    if (!get(K_DONE)) setTimeout(open, reduceMotion ? 0 : 500);
+    // El pop-up sale solo la primera vez y solo en la página principal.
+    // Si entran por enlace directo a un taller: modo oscuro, sin pop-up.
+    var file = (location.pathname.split("/").pop() || "index.html").toLowerCase();
+    var isHome = file === "index.html" || file === "index-en.html";
+    if (isHome && !get(K_DONE)) setTimeout(open, reduceMotion ? 0 : 500);
   });
 
   window.PCB_PREFS = { open: open, urlFor: urlFor, lang: pageLang };

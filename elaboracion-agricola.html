@@ -272,8 +272,9 @@
       if (!themeToggle || !themeIcon) return;
 
       const savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "dark") {
-        body.classList.add("dark-mode");
+      body.classList.toggle("dark-mode", savedTheme !== "light"); // oscuro por defecto
+      if (savedTheme !== "light") {
+        /* oscuro */
         themeIcon.classList.remove("fa-moon");
         themeIcon.classList.add("fa-sun");
       }

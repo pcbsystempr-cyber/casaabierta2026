@@ -47,7 +47,7 @@
   <link rel="preload" as="image" href="galeria/2026/web/seguridad-publica.webp">
 </head>
 
-<body class="x-page t-page" data-taller="seguridad-publica">
+<body class="dark-mode x-page t-page" data-taller="seguridad-publica">
 
   <div class="x-scroll-progress" id="scroll-progress"></div>
 
@@ -204,6 +204,26 @@
         </div>
 
         <div class="t-gal-thumbs" id="gal-thumbs" aria-label="Thumbnails"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIDEO DEL TALLER ================= -->
+  <section class="t-video" id="video-taller" aria-label="Public Safety workshop video">
+    <div class="container-xxl t-video-wrap">
+      <header class="t-head t-video-copy" data-reveal>
+        <span class="x-eyebrow">Video</span>
+        <h2>The workshop in action</h2>
+        <p>Watch our Public Safety students in action. Use the video controls to turn on the sound.</p>
+      </header>
+      <div class="x-frame t-frame t-video-frame" data-reveal>
+        <div class="x-frame-glow" aria-hidden="true"></div>
+        <!-- preload="none": no se descarga nada hasta que la persona le da play (solo el poster). -->
+        <video controls playsinline preload="none" poster="videos/seguridad-publica-poster.jpg"
+               width="464" height="832" aria-label="Video of Public Safety workshop students" data-autopause>
+          <source src="videos/seguridad-publica.mp4" type="video/mp4">
+          Your browser can't play this video. <a href="videos/seguridad-publica.mp4">Download it here</a>.
+        </video>
       </div>
     </div>
   </section>

@@ -1,5 +1,5 @@
 /* ==========================================================
-   home.js — Slider del hero, talleres vocacionales, videos,
+   home.js — Video del hero, talleres vocacionales, videos,
    animaciones de scroll. Usa window.PCB_MEDIA (media-config.js)
    y, si existe, el contenido subido desde el panel admin
    (tabla gallery_images en Supabase).
@@ -73,87 +73,94 @@
   /* =========================================================
      HERO
      ========================================================= */
-  const HERO_INTERVAL = 5500;
-  let heroItems = MEDIA.hero.slice();
-  let hero = null;
-
-  function renderHero() {
-    const slides = $("hero-slides");
-    const bg = $("hero-bg");
-    const bars = $("hero-bars");
-
-    slides.innerHTML = heroItems.map((it, i) => `
-      <figure class="x-slide${i === 0 ? " is-active" : ""}" aria-hidden="${i !== 0}">
-        <div class="x-slide-blur" style="background-image:url('${esc(it.src)}')"></div>
-        <img src="${esc(it.src)}" alt="${esc(it.title || "Casa Abierta PCB")}" ${i > 1 ? 'loading="lazy"' : ""} decoding="async">
-      </figure>`).join("");
-
-    bg.innerHTML = heroItems.map((it, i) =>
-      `<div class="x-hero-bg-layer${i === 0 ? " is-active" : ""}" style="background-image:url('${esc(it.src)}')"></div>`
-    ).join("");
-
-    bars.innerHTML = heroItems.map((it, i) =>
-      `<button type="button" class="x-bar${i === 0 ? " is-active" : ""}" data-i="${i}" aria-label="${L("Ir a la foto", "Go to photo")} ${i + 1}"><span></span></button>`
-    ).join("");
-    bars.style.setProperty("--dur", HERO_INTERVAL + "ms");
-
-    updateHeroMeta(0);
-  }
-
-  function updateHeroMeta(i) {
-    const n = heroItems.length;
-    $("hero-count").textContent = String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0");
-    $("hero-caption").textContent = heroItems[i] ? (heroItems[i].title || "") : "";
-  }
-
+  /* Video del hero. Buenas prácticas aplicadas:
+     - Arranca silenciado + playsinline (requisito de autoplay en móviles).
+     - No arranca solo si la persona pidió menos movimiento o ahorro de datos.
+     - Se pausa fuera de pantalla y con la pestaña oculta (batería/CPU).
+     - Si el usuario lo pausa, no se vuelve a reanudar solo. */
   function initHero() {
-    renderHero();
-    const root = $("hero-slider");
+    const v = $("hero-video");
+    if (!v) return;
+    const frame = $("hero-video-frame");
+    const btnPause = $("hero-pause");
+    const btnMute = $("hero-mute");
+    const btnFull = $("hero-full");
+    const prog = $("hero-progress");
+    const bar = prog.querySelector("span");
+    const timeEl = $("hero-time");
+    const conn = navigator.connection || {};
+    const lowData = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "");
+    let userPaused = reduceMotion || lowData;
+    let onScreen = true;
 
-    hero = createSlider({
-      root,
-      interval: HERO_INTERVAL,
-      count: () => heroItems.length,
-      onHover: (h) => $("hero-bars").classList.toggle("is-held", h),
-      onChange(i, prev) {
-        const slides = $("hero-slides").children;
-        const layers = $("hero-bg").children;
-        const bars = $("hero-bars").children;
-        [slides, layers].forEach((col) => {
-          if (col[prev]) col[prev].classList.remove("is-active");
-          if (col[i]) col[i].classList.add("is-active");
-        });
-        Array.from(slides).forEach((el, k) => el.setAttribute("aria-hidden", k !== i));
-        Array.from(bars).forEach((b, k) => {
-          b.classList.toggle("is-done", k < i);
-          b.classList.remove("is-active");
-        });
-        // reiniciar animación de la barra activa
-        if (bars[i]) { void bars[i].offsetWidth; bars[i].classList.add("is-active"); }
-        updateHeroMeta(i);
-      }
+    const icon = (el, cls) => { el.innerHTML = '<i class="fas ' + cls + '"></i>'; };
+
+    function syncPause() {
+      const playing = !v.paused;
+      icon(btnPause, playing ? "fa-pause" : "fa-play");
+      btnPause.setAttribute("aria-label", playing ? L("Pausar video", "Pause video") : L("Reproducir video", "Play video"));
+      frame.classList.toggle("is-playing", playing);
+    }
+    function syncMute() {
+      icon(btnMute, v.muted ? "fa-volume-xmark" : "fa-volume-high");
+      btnMute.setAttribute("aria-label", v.muted ? L("Activar sonido", "Turn sound on") : L("Silenciar", "Mute"));
+      btnMute.setAttribute("aria-pressed", String(!v.muted));
+    }
+    function tryPlay() {
+      if (userPaused || !onScreen || document.hidden) return;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => syncPause()); // autoplay bloqueado: queda el poster y el botón ▶
+    }
+
+    v.addEventListener("play", syncPause);
+    v.addEventListener("pause", syncPause);
+    v.addEventListener("timeupdate", () => {
+      if (!v.duration) return;
+      const pct = (v.currentTime / v.duration) * 100;
+      bar.style.transform = "scaleX(" + pct / 100 + ")";
+      prog.setAttribute("aria-valuenow", Math.round(pct));
+      timeEl.textContent = fmtTime(v.currentTime) + " / " + fmtTime(v.duration);
     });
 
-    $("hero-next").addEventListener("click", hero.next);
-    $("hero-prev").addEventListener("click", hero.prev);
-    $("hero-bars").addEventListener("click", (e) => {
-      const b = e.target.closest(".x-bar");
-      if (b) hero.go(+b.dataset.i);
+    btnPause.addEventListener("click", () => {
+      if (v.paused) { userPaused = false; v.play().catch(() => {}); }
+      else { userPaused = true; v.pause(); }
     });
-    $("hero-pause").addEventListener("click", function () {
-      hero.setPaused(!hero.paused);
-      this.innerHTML = hero.paused ? '<i class="fas fa-play"></i>' : '<i class="fas fa-pause"></i>';
-      this.setAttribute("aria-label", hero.paused ? L("Reanudar presentación", "Resume slideshow") : L("Pausar presentación", "Pause slideshow"));
-      $("hero-bars").classList.toggle("is-held", hero.paused);
+    btnMute.addEventListener("click", () => {
+      v.muted = !v.muted;
+      if (!v.muted && v.paused) { userPaused = false; v.play().catch(() => {}); }
+      syncMute();
+    });
+    btnFull.addEventListener("click", () => {
+      if (document.fullscreenElement) return document.exitFullscreen();
+      if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
+      else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // iPhone
+    });
+    v.addEventListener("click", () => btnPause.click());
+
+    // Barra de progreso: clic y teclado para adelantar/retroceder
+    function seekTo(ratio) { if (v.duration) v.currentTime = Math.min(Math.max(ratio, 0), 0.999) * v.duration; }
+    prog.addEventListener("click", (e) => {
+      const r = prog.getBoundingClientRect();
+      seekTo((e.clientX - r.left) / r.width);
+    });
+    prog.addEventListener("keydown", (e) => {
+      if (!v.duration) return;
+      if (e.key === "ArrowRight") { v.currentTime = Math.min(v.currentTime + 5, v.duration); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { v.currentTime = Math.max(v.currentTime - 5, 0); e.preventDefault(); }
     });
 
-    if (reduceMotion) hero.setPaused(true); else hero.restart();
-  }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries[0].isIntersecting;
+        if (onScreen) tryPlay(); else v.pause();
+      }, { threshold: 0.25 }).observe(frame);
+    }
+    document.addEventListener("visibilitychange", () => { if (document.hidden) v.pause(); else tryPlay(); });
 
-  function replaceHero(items) {
-    heroItems = items;
-    renderHero();
-    hero.go(0);
+    syncMute();
+    syncPause();
+    tryPlay();
   }
 
   /* =========================================================
@@ -391,7 +398,8 @@
   async function loadAdminMedia() {
     if (typeof supabaseClient === "undefined" || !supabaseClient) return;
     const S = MEDIA.sections;
-    const sections = [S.hero, S.videos].concat(MEDIA.talleres.map((t) => S.tallerPrefix + t.key));
+    // El hero ahora es un video fijo (videos/), así que ya no se leen fotos del hero.
+    const sections = [S.videos].concat(MEDIA.talleres.map((t) => S.tallerPrefix + t.key));
 
     try {
       const { data, error } = await supabaseClient
@@ -403,10 +411,6 @@
 
       if (error) { console.warn("Contenido del admin no disponible:", error.message); return; }
       if (!data || !data.length) return;
-
-      // Hero
-      const heroRows = data.filter((r) => r.section === S.hero);
-      if (heroRows.length) replaceHero(heroRows.map((r) => ({ src: r.image_url, title: r.title || "" })));
 
       // Talleres (la imagen más reciente de cada taller)
       let changed = false;

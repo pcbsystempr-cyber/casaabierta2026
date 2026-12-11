@@ -32,7 +32,7 @@
     };
     let saved = null;
     try { saved = localStorage.getItem("theme"); } catch (e) { /* sin almacenamiento */ }
-    apply(saved === "dark");
+    apply(saved !== "light"); // oscuro por defecto
     if (!toggle) return;
     toggle.addEventListener("click", () => {
       const dark = !body.classList.contains("dark-mode");
@@ -563,7 +563,23 @@
     }).join("");
   }
 
+  /* Videos del taller: se pausan solos al salir de pantalla o al ocultar la pestaña */
+  function initTallerVideos() {
+    const vids = document.querySelectorAll("video[data-autopause]");
+    if (!vids.length) return;
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => { if (!en.isIntersecting) en.target.pause(); });
+      }, { threshold: 0.2 });
+      vids.forEach((v) => io.observe(v));
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) vids.forEach((v) => v.pause());
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    initTallerVideos();
     initTheme();
     renderMore();
     initFx();

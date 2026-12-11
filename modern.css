@@ -1442,6 +1442,13 @@ body.dark-mode .x-pillar { background: rgba(20, 28, 60, .75); border-color: rgba
 
 .x-director-info h2 { font-family: var(--x-display); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.3rem); }
 
+/* Respeta los párrafos del mensaje (también los escritos desde el admin) */
+.x-director-info .director-message {
+  white-space: pre-line;
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
 /* ==========================================================
    CONTACTO
    ========================================================== */
@@ -1711,3 +1718,77 @@ body.x-page:not(.dark-mode) .director-signature { color: var(--x-l-accent); }
 
 /* ---------- Pie de página ---------- */
 body.x-page:not(.dark-mode) .x-footer { background: linear-gradient(135deg, #0033a0, #002270) !important; }
+
+/* ==========================================================
+   VIDEO DEL HERO (reemplaza el slider de fotos)
+   ========================================================== */
+.x-vframe-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #020617;
+  cursor: pointer;
+}
+.x-vframe .x-frame-hud,
+.x-vframe .x-frame-bottom { transition: opacity .4s ease; }
+/* Mientras se reproduce, los controles se apartan; vuelven al pasar el mouse o con teclado */
+@media (hover: hover) {
+  .x-vframe.is-playing:not(:hover):not(:focus-within) .x-frame-bottom { opacity: 0; }
+}
+.x-vframe-btns { display: flex; gap: .5rem; }
+.x-vframe-progress {
+  margin-top: 16px;
+  padding: 6px 0;
+  cursor: pointer;
+  outline: none;
+  border-radius: 4px;
+}
+.x-vframe-progress span {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--x-cyan), var(--x-green));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s linear;
+  position: relative;
+}
+.x-vframe-progress { position: relative; }
+.x-vframe-progress::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 6px;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .18);
+}
+.x-vframe-progress:focus-visible { box-shadow: 0 0 0 2px var(--x-cyan); }
+body.x-page:not(.dark-mode) .x-vframe-progress::before { background: rgba(0, 51, 160, .15); }
+
+/* ==========================================================
+   VIDEO VERTICAL DE LOS TALLERES (Seguridad Pública)
+   ========================================================== */
+.t-video { padding: 4rem 0 2rem; }
+.t-video-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+}
+.t-video-frame.x-frame {
+  aspect-ratio: 9 / 16;
+  width: min(360px, 80vw);
+  max-height: 78vh;
+  margin-inline: auto;
+}
+.t-video-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #020617;
+}
+.t-video-copy { margin-bottom: 0; }

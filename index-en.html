@@ -43,10 +43,11 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
   <link href="styles.css" rel="stylesheet">
   <link href="modern.css" rel="stylesheet">
+  <link rel="preload" href="videos/hero-poster.jpg" as="image" fetchpriority="high">
   <link rel="preload" as="image" href="galeria/2026/web/casa-abierta-ia.webp">
 </head>
 
-<body class="x-page">
+<body class="dark-mode x-page">
 
   <div class="x-scroll-progress" id="scroll-progress"></div>
 
@@ -95,9 +96,9 @@
     </div>
   </nav>
 
-  <!-- ================= HERO SLIDER ================= -->
+  <!-- ================= HERO (VIDEO) ================= -->
   <section class="x-hero" id="inicio" aria-label="Introduction">
-    <div class="x-hero-bg" id="hero-bg" aria-hidden="true"></div>
+    <div class="x-hero-bg" id="hero-bg" aria-hidden="true"><div class="x-hero-bg-layer is-active" style="background-image:url('videos/hero-poster.jpg')"></div></div>
     <div class="x-hero-grid" aria-hidden="true"></div>
     <div class="x-orb x-orb-1" aria-hidden="true"></div>
     <div class="x-orb x-orb-2" aria-hidden="true"></div>
@@ -128,24 +129,32 @@
       </div>
 
       <div class="x-hero-stage" data-reveal>
-        <div class="x-frame" id="hero-slider" tabindex="0" aria-roledescription="carousel" aria-label="Open House 2026 photos">
+        <div class="x-frame x-vframe" id="hero-video-frame" role="region" aria-label="Open House 2026 video">
           <div class="x-frame-glow" aria-hidden="true"></div>
-          <div class="x-slides" id="hero-slides"></div>
+          <!-- Video del hero: H.264 + faststart, 480p en móvil / 720p en escritorio (cada archivo < 25 MB para GitHub).
+               Arranca silenciado (requisito de autoplay); home.js lo inicia si la persona no pidió menos movimiento ni ahorro de datos. -->
+          <video class="x-vframe-video" id="hero-video" muted loop playsinline preload="metadata"
+                 poster="videos/hero-poster.jpg" width="1280" height="720" aria-label="Open House 2026 presentation video">
+            <source src="videos/hero-casa-abierta-480.mp4" type="video/mp4" media="(max-width: 700px)">
+            <source src="videos/hero-casa-abierta-720.mp4" type="video/mp4">
+            Your browser can't play this video. <a href="videos/hero-casa-abierta-720.mp4">Download it here</a>.
+          </video>
 
           <div class="x-frame-hud">
             <span class="x-hud-tag"><i class="fas fa-circle"></i> CASA ABIERTA 2026</span>
-            <span class="x-hud-count" id="hero-count">01 / 01</span>
+            <span class="x-hud-count" id="hero-time">0:00</span>
           </div>
-
-          <button class="x-arrow x-arrow-prev" id="hero-prev" type="button" aria-label="Previous photo"><i class="fas fa-chevron-left"></i></button>
-          <button class="x-arrow x-arrow-next" id="hero-next" type="button" aria-label="Next photo"><i class="fas fa-chevron-right"></i></button>
 
           <div class="x-frame-bottom">
-            <p class="x-caption" id="hero-caption"></p>
-            <button class="x-play-toggle" id="hero-pause" type="button" aria-label="Pause slideshow"><i class="fas fa-pause"></i></button>
+            <p class="x-caption">Open House 2026 · Presentation</p>
+            <div class="x-vframe-btns">
+              <button class="x-play-toggle" id="hero-mute" type="button" aria-label="Turn sound on" aria-pressed="false"><i class="fas fa-volume-xmark"></i></button>
+              <button class="x-play-toggle" id="hero-pause" type="button" aria-label="Pause video"><i class="fas fa-pause"></i></button>
+              <button class="x-play-toggle" id="hero-full" type="button" aria-label="Full screen"><i class="fas fa-expand"></i></button>
+            </div>
           </div>
         </div>
-        <div class="x-progress-bars" id="hero-bars" aria-hidden="true"></div>
+        <div class="x-vframe-progress" id="hero-progress" role="slider" tabindex="0" aria-label="Video progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
       </div>
     </div>
 
@@ -605,8 +614,9 @@ La vieja marcando la diferencia. (The old school, making the difference.)</p>
     const body = document.body;
 
     const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark") {
-      body.classList.add("dark-mode");
+    body.classList.toggle("dark-mode", savedTheme !== "light"); // oscuro por defecto
+    if (savedTheme !== "light") {
+      /* oscuro */
       themeIcon.classList.remove("fa-moon");
       themeIcon.classList.add("fa-sun");
     }
