@@ -68,6 +68,9 @@ window.PCB_MEDIA = {
       "galeria_computec/web/15.webp"
     ],
     "mercadeo": [
+      "galeria_mercadeo/web/2026-01.webp",
+      "galeria_mercadeo/web/2026-02.webp",
+      "galeria_mercadeo/web/2026-03.webp",
       "galeria_mercadeo/web/01.webp",
       "galeria_mercadeo/web/03.webp",
       "galeria_mercadeo/web/04.webp",
@@ -93,6 +96,8 @@ window.PCB_MEDIA = {
       "galeria_enfermeria/web/11.webp"
     ],
     "cosmetologia": [
+      "galeria_cosmetologia/web/2026-01.webp",
+      "galeria_cosmetologia/web/2026-02.webp",
       "galeria_cosmetologia/web/01.webp",
       "galeria_cosmetologia/web/03.webp",
       "galeria_cosmetologia/web/04.webp",
@@ -125,6 +130,8 @@ window.PCB_MEDIA = {
       "galeria_artes_culinarias/web/13.webp"
     ],
     "elaboracion-agricolas": [
+      "galeria_agricolas/web/2026-01.webp",
+      "galeria_agricolas/web/2026-02.webp",
       "galeria_agricolas/web/02.webp",
       "galeria_agricolas/web/03.webp",
       "galeria_agricolas/web/04.webp",
@@ -151,10 +158,13 @@ window.PCB_MEDIA = {
       "galeria_agricolas/web/25.webp"
     ],
     "seguridad-publica": [
-      "galeria_seguridad/web/01.webp",
-      "galeria_seguridad/web/02.webp",
-      "galeria_seguridad/web/04.webp",
-      "galeria_seguridad/web/05.webp"
+      "galeria_seguridad/web/2026-01.webp",
+      "galeria_seguridad/web/2026-02.webp",
+      "galeria_seguridad/web/2026-03.webp",
+      "galeria_seguridad/web/2026-04.webp",
+      "galeria_seguridad/web/2026-05.webp",
+      "galeria_seguridad/web/2026-06.webp",
+      "galeria_seguridad/web/2026-07.webp"
     ]
   },
 
